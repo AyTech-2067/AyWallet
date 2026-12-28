@@ -1,17 +1,17 @@
 # AyWallet – AYTECH.NET
 
-Bitcoin- und Ethereum-Guthaben ansehen, ohne Schlüssel. Windows und Android, eine gemeinsame Versionsnummer.
+Digitale Brieftasche hinter einer PIN: Bankkarten, Ausweise, Kundenkarten und Krypto-Guthaben (nur ansehen). Windows und Android, eine gemeinsame Versionsnummer.
 
 **Regeln**
-- Diese App kennt nie Schlüssel oder Wiederherstellungswörter. Eingaben, die danach aussehen, werden abgewiesen und gelöscht.
-- Schlüssel liegen später nur in AySafe (ohne Internet). AyWallet bereitet vor und sendet, AySafe zeigt an und gibt frei. Schlüssel sind vom AySafe-Abgleich ausgenommen.
-- Keine eigene Kryptografie: Adressprüfung mit @noble/hashes und @scure/base (MIT).
-- Fehler werden als „nicht aktuell“ angezeigt, nie als Guthaben 0. Eine eigene Quelle weicht nie still auf fremde aus.
-- In Repo und Tests nur öffentliche Beispieladressen.
+- Seed-Wörter und private Schlüssel gibt es nur in AySafe. Eingaben, die danach aussehen, werden abgewiesen und gelöscht.
+- Keine eigene Kryptografie: Tresor-Kern aus AySafe (WebCrypto AES-256-GCM, PBKDF2, Geräteschlüssel aus Android Keystore bzw. Windows DPAPI), Adressprüfung mit @noble/hashes und @scure/base.
+- Verbindungen nur zu den fest eingetragenen Diensten (`connect-src` in `src/index.html`, ein Test gleicht das mit `src/api.js` ab). Karten und Ausweise werden nie übertragen.
+- Fehler werden als „nicht aktuell“ angezeigt, nie als Guthaben 0.
+- In Repo und Tests nur öffentliche Beispielnummern.
 
-**Plan:** 0.1.0 ansehen · 0.2.0 empfangen/senden über AySafe, nur Testnetz · 0.3.0 Hardware-Wallet · 1.0.0 echte Coins erst nach unabhängiger Prüfung.
+**Plan:** 0.2.0 Tresor, Karten, Ausweise, Kundenkarten · 0.3.0 verschlüsselte Sicherung, YubiKey, Scans · später Senden über AySafe, zuerst nur Testnetz · 1.0.0 echte Coins erst nach unabhängiger Prüfung.
 
-**Aufbau:** `src/coins.js` Adressen, Beträge, Geheimdaten-Erkennung · `src/api.js` Abfragen · `src/app.js` Oberfläche · `android/` Capacitor · `desktop/` Tauri 2
+**Aufbau:** `src/vault.js` Tresor · `src/items.js` Felder, Prüfungen, Suche · `src/coins.js` Adressen, Geheimdaten-Erkennung · `src/api.js` Abfragen · `src/app.js` Oberfläche · `android/` Capacitor mit `AyWalletPlugin` · `desktop/` Tauri 2 (`devkey.rs`, `clip.rs`)
 
 ```
 npm ci && npm test

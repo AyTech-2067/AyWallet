@@ -1,5 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { balance, history, prices } from "../src/api.js";
+import { readFileSync } from "node:fs";
+import { balance, history, prices, BTC_SRC, ETH_RPC, ETH_HIST } from "../src/api.js";
 const A = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4", E = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"; let seen;
 const net = (f) => { seen = []; globalThis.fetch = async (u, o) => { seen.push(u); const r = f(u, o); return { ok: r !== undefined, status: r === undefined ? 503 : 200, json: async () => r }; }; };
 const st = (a, b) => ({ funded_txo_sum: a, spent_txo_sum: b });
@@ -7,8 +8,9 @@ test("Bitcoin mit Ersatzquelle", async () => {
   net((u) => (u.includes("mempool.space") ? undefined : { chain_stats: st(500, 200), mempool_stats: st(0, 50) }));
   assert.deepEqual(await balance("BTC", A), { conf: 300n, pend: -50n }); assert.equal(seen.length, 2);
 });
-test("Eigene Quelle weicht nie auf fremde aus", async () => {
-  net(() => undefined); await assert.rejects(balance("BTC", A, { btc: "https://mein.knoten/api/" })); assert.deepEqual(seen, [`https://mein.knoten/api/address/${A}`]);
+test("Alle Quellen aus api.js sind in der CSP erlaubt, sonst keine", () => {
+  const csp = readFileSync("src/index.html", "utf8").match(/connect-src ([^;]+)/)[1].split(" ").filter((x) => x.startsWith("https:")).sort();
+  assert.deepEqual(csp, [...new Set([...BTC_SRC, ...ETH_RPC, ETH_HIST, "https://api.coinbase.com"].map((u) => new URL(u).origin))].sort());
 });
 test("Ethereum genau, Fehler nie als 0", async () => {
   net(() => ({ result: "0x1bc16d674ec80001" })); assert.equal((await balance("ETH", E)).conf, 2000000000000000001n);
