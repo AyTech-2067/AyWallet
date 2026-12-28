@@ -1,0 +1,41 @@
+/* AyWallet: gleiche Familie wie AySafe (Graphit + Kupfer) */
+:root{--bg:#0e1113;--bg2:#161b1e;--bg3:#1f262a;--line:#2c353a;--fg:#e9eef0;--fg2:#a3b0b6;--cu:#c8875a;--cu2:#e3a77c;--bad:#f08573;--ok:#6fcf9f;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:17px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cu2);outline-offset:2px}
+main{max-width:720px;margin:0 auto;padding:calc(var(--st) + 10px) 16px calc(var(--sb) + 24px)}
+header{display:flex;align-items:center;gap:8px;min-height:52px}
+header h1{flex:1;margin:0;font-size:21px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header img{width:36px;height:36px}
+.ic{width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ic:active,.ic:hover{background:var(--bg3)}
+.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.busy svg{animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.busy svg{animation:none;opacity:.4}}
+.total{padding:18px 2px 20px}
+.total small,.mut{color:var(--fg2);font-size:14.5px}
+.total b{display:block;font-size:clamp(32px,10vw,46px);font-weight:680;line-height:1.15;font-variant-numeric:tabular-nums}
+.rates{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;color:var(--fg2);font-size:14.5px;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px;width:100%;padding:14px 2px;border-top:1px solid var(--line)}
+.row>div{min-width:0;flex:1}.row strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .amt{flex:none;text-align:right;font-variant-numeric:tabular-nums;max-width:55%}
+.coin{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;background:var(--bg3);color:var(--cu2)}
+.coin.ETH{color:#a9b9f0}
+.mono{font-family:ui-monospace,Consolas,"Roboto Mono",monospace;font-size:14.5px}
+.warn,.total small.warn{color:var(--bad)}.in{color:var(--ok)}
+.btn{display:block;width:100%;min-height:52px;border-radius:12px;text-align:center;font-weight:650;padding:12px 16px;margin-top:12px;background:var(--bg3)}
+.btn.pri{background:var(--cu);color:#14100d}.btn.del{color:var(--bad);background:none}
+label{display:block;margin:16px 0 0;color:var(--fg2);font-size:15px}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:13px 12px}
+textarea{min-height:110px}
+.note{margin:14px 0 0;color:var(--fg2);font-size:15px}
+.err{color:var(--bad);margin:12px 0 0;min-height:1.4em}
+.stop{border:2px solid var(--bad);border-radius:12px;padding:14px;margin-top:14px}
+.stop b{color:var(--bad)}
+.qr{background:#fff;padding:12px;border-radius:10px;width:min(240px,70vw);margin:8px auto 14px}.qr svg{display:block;width:100%;height:auto}
+.addr{word-break:break-all;text-align:center;user-select:text}
+h2{font-size:17px;margin:26px 0 6px}
+#toast{position:fixed;left:50%;bottom:calc(var(--sb) + 24px);transform:translate(-50%,20px);background:var(--fg);color:#111;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}

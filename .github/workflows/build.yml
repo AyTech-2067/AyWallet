@@ -1,0 +1,56 @@
+name: AyWallet (Tests, Android, Windows)
+on:
+  push: { branches: [main, "claude/**"] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: node scripts/version.mjs | tee -a "$GITHUB_ENV"
+      - run: npm ci && npm run android:sync
+      - name: Test-APK bauen
+        run: |
+          cd android && chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -PaytechVerCode=$VER_CODE -PaytechVerName=$VER_NAME
+          cp app/build/outputs/apk/debug/app-debug.apk "../AyWallet_${VER_NAME}_Android.apk"
+          "$ANDROID_HOME"/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner verify --print-certs "../AyWallet_${VER_NAME}_Android.apk" | grep -i 'SHA-256'
+      - uses: actions/upload-artifact@v7
+        with: { path: "AyWallet_${{ env.VER_NAME }}_Android.apk", archive: false }
+  windows:
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: node scripts/version.mjs | tee -a "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: desktop }
+      - run: npm ci && npm run build:web && node scripts/desktop-version.mjs
+      - name: Installer bauen (ohne Adminrechte)
+        working-directory: desktop
+        run: npx tauri build
+      - run: cp desktop/target/release/bundle/nsis/*.exe "AyWallet_${VER_NAME}_Windows.exe"
+      - uses: actions/upload-artifact@v7
+        with: { path: "AyWallet_${{ env.VER_NAME }}_Windows.exe", archive: false }

@@ -1,0 +1,11 @@
+node_modules/
+www/
+test/shots/
+desktop/target/
+desktop/gen/
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.exe

@@ -1,0 +1,25 @@
+{
+  "name": "aywallet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AyWallet (AYTECH.NET): Bitcoin- und Ethereum-Adressen beobachten, ohne Schlüssel",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "test": "npm run build:web && node --test test/coins.test.mjs test/api.test.mjs && node test/ui.test.mjs",
+    "android:sync": "npm run build:web && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@noble/hashes": "^2.5.1",
+    "@scure/base": "^2.5.1",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1"
+  }
+}
