@@ -1,8 +1,10 @@
 name: AyWallet (Tests, Android, Windows)
 on:
+  # neuer Stand ersetzt einen laufenden Bau
   push: { branches: [main, "claude/**"] }
   workflow_dispatch:
 permissions: { contents: read }
+concurrency: { group: "${{ github.ref }}", cancel-in-progress: true }
 jobs:
   test:
     runs-on: ubuntu-latest

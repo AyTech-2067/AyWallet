@@ -1,6 +1,6 @@
 // Oberfläche mit vorgetäuschten Quellen (kein echtes Netz)
 import { createServer } from "node:http"; import { readFileSync, existsSync, mkdirSync } from "node:fs"; import assert from "node:assert/strict"; import { chromium } from "playwright";
-const srv = createServer((q, r) => { const f = "www" + (q.url === "/" ? "/index.html" : q.url); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.setHeader("content-type", f.endsWith("html") ? "text/html" : f.endsWith("js") ? "text/javascript" : f.endsWith("css") ? "text/css" : "image/svg+xml"); r.end(readFileSync(f)); }).listen(0);
+const srv = createServer((q, r) => { const f = "www" + (q.url === "/" ? "/index.html" : q.url); if (!existsSync(f)) { r.writeHead(404); return r.end(); } r.setHeader("content-type", f.endsWith("html") ? "text/html" : f.endsWith("js") ? "text/javascript" : f.endsWith("css") ? "text/css" : "image/png"); r.end(readFileSync(f)); }).listen(0);
 const exe = process.env.CHROME || (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : undefined);
 const br = await chromium.launch(exe ? { executablePath: exe } : {}), cx = await br.newContext({ viewport: { width: 412, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
 const pg = await cx.newPage(), errs = [], hosts = new Set(); pg.on("pageerror", (e) => errs.push(e.message)); let down = false;

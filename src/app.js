@@ -32,11 +32,11 @@ const V = {
     for (const w of S.list) { const b = S.bal[w.addr], r = rate(w.coin); if (!b || !r) miss++; else { sum += toNum(total(b), w.coin) * r; if (b.err) old++; } }
     const has = S.list.length > 0, last = Math.min(...S.list.map((w) => S.bal[w.addr]?.t || 0));
     const note = !has ? "" : miss ? `${miss} von ${S.list.length} noch ohne Wert, Summe unvollständig` : old || S.rate?.err ? `Nicht aktuell. Älteste Angabe: ${when(last)}` : last ? `Stand ${when(last)}` : "";
-    return `<header><img src="logo.svg" alt=""><h1>AyWallet</h1>${has ? syncBtn() : ""}<button class="ic" data-a="set" aria-label="Einstellungen">${I.set}</button></header>
+    return `<header>${has ? '<img src="logo.png" alt="">' : ""}<h1>AyWallet</h1>${has ? syncBtn() : ""}<button class="ic" data-a="set" aria-label="Einstellungen">${I.set}</button></header>
     ${has ? `<div class="total"><small>Gesamtwert</small><b>${miss === S.list.length ? "–" : money(sum)}</b><small class="${miss || old || S.rate?.err ? "warn" : ""}">${note}</small>
       <div class="rates">${["BTC", "ETH"].map((c) => (rate(c) ? `<span>1 ${c} = ${money(rate(c))}</span>` : "")).join("")}</div></div>
       <div>${S.list.map((w, i) => { const b = S.bal[w.addr], r = rate(w.coin); return `<button class="row" data-a="open" data-i="${i}"><span class="coin ${w.coin}">${w.coin}</span><div><strong>${esc(w.name)}</strong><span class="mut mono">${short(w.addr)}</span></div><span class="amt">${b ? `<strong>${fmtCoin(total(b), w.coin, 6)} ${w.coin}</strong><span class="mut">${r ? money(toNum(total(b), w.coin) * r) : "kein Kurs"}</span>${b.err ? '<br><span class="warn mut">nicht aktuell</span>' : ""}` : `<span class="mut">${busy ? "wird geladen" : '<span class="warn">keine Antwort</span>'}</span>`}</span></button>`; }).join("")}</div>`
-      : `<div class="total"><b style="font-size:27px">Guthaben ansehen, ohne Schlüssel</b><p class="note">Trage deine Bitcoin- oder Ethereum-Adressen ein. AyWallet zeigt Guthaben, Wert und Verlauf. Senden kann diese Version nicht.</p></div>`}
+      : `<img class="hero" src="logo.png" alt="AyWallet, Powered by Aytech.net"><div class="total"><b style="font-size:27px">Guthaben ansehen, ohne Schlüssel</b><p class="note">Trage deine Bitcoin- oder Ethereum-Adressen ein. AyWallet zeigt Guthaben, Wert und Verlauf. Senden kann diese Version nicht.</p></div>`}
     <button class="btn pri" data-a="add">Adresse eintragen</button>`;
   },
   add() {

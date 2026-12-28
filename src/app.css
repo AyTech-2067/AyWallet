@@ -8,7 +8,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 main{max-width:720px;margin:0 auto;padding:calc(var(--st) + 10px) 16px calc(var(--sb) + 24px)}
 header{display:flex;align-items:center;gap:8px;min-height:52px}
 header h1{flex:1;margin:0;font-size:21px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header img{width:36px;height:36px}
+header img{width:52px;height:auto}
+.hero{display:block;width:min(300px,76vw);height:auto;margin:14px auto 4px}
 .ic{width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .ic:active,.ic:hover{background:var(--bg3)}
 .ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
