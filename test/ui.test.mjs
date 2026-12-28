@@ -10,7 +10,7 @@ await cx.route(/^https:/, (rt) => {
   if (u.includes("exchange-rates")) return J({ data: { rates: { EUR: u.endsWith("BTC") ? "50000" : "2000", TRY: u.endsWith("BTC") ? "2500000" : "100000" } } });
   if (u.endsWith("/txs")) return J([{ txid: "t1", status: { confirmed: true, block_time: 1766900000 }, vin: [], vout: [{ scriptpubkey_address: B, value: 2500000 }] }]);
   if (u.includes("/address/")) return J({ chain_stats: { funded_txo_sum: 2500000, spent_txo_sum: 0 }, mempool_stats: { funded_txo_sum: 0, spent_txo_sum: 0 } });
-  if (u.includes("/transactions")) return J({ items: [] });
+  if (u.includes("getAddressTransactions")) return J([]);
   return J({ result: "0x14d1120d7b160000" }); // 1,5 ETH
 });
 mkdirSync("test/shots", { recursive: true }); const shot = (n) => pg.screenshot({ path: `test/shots/${n}.png` }), T = () => pg.textContent("main"), click = (a) => pg.click(`[data-a=${a}]`);

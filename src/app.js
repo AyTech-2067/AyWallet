@@ -48,14 +48,14 @@ const V = {
   one() {
     const w = S.list[view.i]; if (!w) return V.home();
     const b = S.bal[w.addr], r = rate(w.coin), q = qrcode(0, "M"); q.addData(w.addr); q.make();
-    const h = view.tx, link = (id) => (w.coin === "BTC" ? "https://mempool.space/tx/" : "https://eth.blockscout.com/tx/") + id;
+    const h = view.tx, link = (id) => (w.coin === "BTC" ? "https://mempool.space/tx/" : "https://etherscan.io/tx/") + id;
     return `${head(w.name, syncBtn())}<div class="total"><small>${COINS[w.coin].name}</small><b style="font-size:clamp(24px,7.5vw,38px)">${b ? fmtCoin(total(b), w.coin) + " " + w.coin : "–"}</b>
       ${b && r ? `<span>${money(toNum(total(b), w.coin) * r)}</span><br>` : ""}${b && BigInt(b.pend) !== 0n ? `<small>davon unbestätigt: ${fmtCoin(BigInt(b.pend), w.coin)} ${w.coin}</small><br>` : ""}
       <small class="${b?.err || !b ? "warn" : ""}">${b ? (b.err ? "Nicht aktuell, Stand " : "Stand ") + when(b.t) : busy ? "wird geladen" : "Keine Antwort von der Quelle"}</small></div>
       <div class="qr" role="img" aria-label="QR-Code der Adresse">${q.createSvgTag({ scalable: true, margin: 0 })}</div><p class="mono addr">${esc(w.addr)}</p>
       <button class="btn" data-a="copy">Adresse kopieren</button>
       <h2>Letzte Bewegungen</h2>${h === undefined ? '<p class="note">wird geladen</p>' : h === "err" ? '<p class="note warn">Der Verlauf ist gerade nicht erreichbar.</p>' : h === null ? '<p class="note">Mit eigenem Ethereum-Knoten gibt es keinen Verlauf.</p>' : !h.length ? '<p class="note">Noch keine Bewegungen.</p>' : h.map((t) => `<div class="row"><div><strong>${!t.ok ? "Fehlgeschlagen" : t.d > 0n ? "Eingang" : t.d < 0n ? "Ausgang" : "Ohne Betrag"}</strong><span class="mut">${t.t ? when(t.t * 1000) : "noch unbestätigt"}</span></div><span class="amt ${t.d > 0n ? "in" : ""}">${t.d > 0n ? "+" : ""}${fmtCoin(t.d, w.coin)} ${w.coin}<br><button class="mut" data-a="txid" data-id="${esc(link(t.id))}">Link kopieren</button></span></div>`).join("")}
-      ${w.coin === "ETH" ? '<p class="note">Gezeigt wird nur Ether. Token und Beträge aus Verträgen fehlen hier noch.</p>' : '<p class="note">Viele Bitcoin-Wallets nutzen für jede Zahlung eine neue Adresse. Diese Anzeige gilt nur für diese eine Adresse.</p>'}
+      ${w.coin === "ETH" ? '<p class="note">Gezeigt wird nur Ether, ohne Netzwerkgebühr. Token und Beträge aus Verträgen fehlen hier noch.</p>' : '<p class="note">Viele Bitcoin-Wallets nutzen für jede Zahlung eine neue Adresse. Diese Anzeige gilt nur für diese eine Adresse.</p>'}
       <h2>Bearbeiten</h2><label>Name<input id="rN" maxlength="40" value="${esc(w.name)}"></label><button class="btn" data-a="ren">Namen speichern</button>
       <button class="btn del" data-a="del">${view.sure ? "Wirklich entfernen? Noch einmal tippen" : "Aus der Liste entfernen"}</button><p class="note">Entfernen löscht nur den Eintrag hier. Deine Coins bleiben unberührt.</p>`;
   },
@@ -63,7 +63,7 @@ const V = {
     return `${head("Einstellungen")}<label>Währung<select id="sC">${["EUR", "TRY", "USD", "CHF", "GBP"].map((c) => `<option ${c === S.cur ? "selected" : ""}>${c}</option>`).join("")}</select></label>
       <h2>Liste auf ein anderes Gerät bringen</h2><p class="note">Kopieren, auf dem anderen Gerät einfügen. Enthält nur Adressen und Namen.</p><button class="btn" data-a="exp">Liste kopieren</button>
       <label>Liste einfügen<textarea id="sI" class="mono" spellcheck="false" autocomplete="off"></textarea></label><div id="sE" class="err" role="alert"></div><button class="btn" data-a="imp">Übernehmen</button>
-      <h2>Woher die Zahlen kommen</h2><p class="note">Guthaben: mempool.space und blockstream.info (Bitcoin), publicnode.com, llamarpc.com und blockscout.com (Ethereum). Kurse: Coinbase. Diese Dienste sehen die abgefragten Adressen und deine Internet-Adresse.</p>
+      <h2>Woher die Zahlen kommen</h2><p class="note">Guthaben: mempool.space und blockstream.info (Bitcoin), publicnode.com, drpc.org, cloudflare-eth.com und ethplorer.io (Ethereum). Kurse: Coinbase. Diese Dienste sehen die abgefragten Adressen und deine Internet-Adresse.</p>
       <label>Eigene Bitcoin-Quelle (Esplora/mempool, https)<input id="sB" class="mono" value="${esc(S.own.btc || "")}" placeholder="leer lassen für Standard" autocapitalize="off" spellcheck="false"></label>
       <label>Eigener Ethereum-Knoten (JSON-RPC, https)<input id="sT" class="mono" value="${esc(S.own.eth || "")}" placeholder="leer lassen für Standard" autocapitalize="off" spellcheck="false"></label><div id="oE" class="err" role="alert"></div><button class="btn" data-a="own">Quellen speichern</button>
       <p class="note">AyWallet ${__VER__} · AYTECH.NET<br>Gebaut ${__DVER__}. Nur ansehen: Diese Version kann keine Schlüssel speichern und nichts senden. Kurse ohne Gewähr.</p>`;

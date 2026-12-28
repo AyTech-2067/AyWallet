@@ -17,7 +17,8 @@ test("Ethereum genau, Fehler nie als 0", async () => {
 test("Verlauf", async () => {
   net(() => [{ txid: "a", status: { confirmed: false }, vin: [{ prevout: { scriptpubkey_address: A, value: 1000 } }], vout: [{ scriptpubkey_address: "x", value: 600 }, { scriptpubkey_address: A, value: 390 }] }]);
   assert.deepEqual(await history("BTC", A), [{ id: "a", t: null, d: -610n, ok: true }]);
-  net(() => ({ items: [{ hash: "h", status: "error", value: "5", from: { hash: E }, to: { hash: "0x1" }, fee: { value: "2" }, timestamp: "2026-12-01T00:00:00Z" }, { hash: "i", status: "ok", value: "5", from: { hash: "0x1" }, to: { hash: E }, fee: { value: "2" }, timestamp: null }] }));
-  assert.deepEqual((await history("ETH", E)).map((x) => [x.d, x.ok]), [[-2n, false], [5n, true]]);
+  net(() => [{ hash: "h", success: false, rawValue: "5", from: E.toLowerCase(), to: "0x1", timestamp: 1 }, { hash: "i", success: true, rawValue: "5", from: "0x1", to: E.toLowerCase(), timestamp: 2 }, { hash: "j", success: true, rawValue: "7", from: E, to: "0x1", timestamp: 3 }]);
+  assert.deepEqual((await history("ETH", E)).map((x) => [x.d, x.ok]), [[0n, false], [5n, true], [-7n, true]]);
+  net(() => ({ error: {} })); await assert.rejects(history("ETH", E));
 });
 test("Kurse", async () => { net((u) => ({ data: { rates: { EUR: u.endsWith("BTC") ? "50000" : "2000" } } })); assert.deepEqual(await prices("EUR"), { BTC: 50000, ETH: 2000 }); await assert.rejects(prices("TRY")); });

@@ -1,7 +1,7 @@
 // Abfragen nur lesend. Jede Quelle hat eine Ersatzquelle. Ein Fehler wird gemeldet, nie als 0 angezeigt.
 export const BTC_SRC = ["https://mempool.space/api", "https://blockstream.info/api"];
-export const ETH_RPC = ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com"];
-export const ETH_HIST = "https://eth.blockscout.com/api/v2";
+export const ETH_RPC = ["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org", "https://cloudflare-eth.com"];
+export const ETH_HIST = "https://api.ethplorer.io"; // "freekey": öffentlicher Gratis-Zugang des Dienstes
 
 async function req(url, opt = {}) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 15000);
@@ -41,11 +41,12 @@ export async function history(coin, addr, own = {}) {
     return { id: t.txid, t: t.status.confirmed ? t.status.block_time : null, d, ok: true };
   }));
   if (own.eth) return null; // ein Knoten allein kennt den Verlauf einer Adresse nicht
-  const j = await req(`${ETH_HIST}/addresses/${addr}/transactions`), me = addr.toLowerCase();
-  return (j.items || []).slice(0, 25).map((t) => {
-    const ok = t.status !== "error", v = BigInt(t.value), out = t.from?.hash?.toLowerCase() === me, inn = t.to?.hash?.toLowerCase() === me;
-    let d = 0n; if (ok && inn) d += v; if (ok && out) d -= v; if (out) d -= BigInt(t.fee?.value ?? 0);
-    return { id: t.hash, t: t.timestamp ? Date.parse(t.timestamp) / 1000 : null, d, ok };
+  const j = await req(`${ETH_HIST}/getAddressTransactions/${addr}?apiKey=freekey&limit=25`), me = addr.toLowerCase();
+  if (!Array.isArray(j)) throw new Error("Unerwartete Antwort");
+  return j.map((t) => {
+    const ok = t.success !== false, v = BigInt(t.rawValue); let d = 0n; // Betrag ohne Netzwerkgebühr
+    if (ok && t.to?.toLowerCase() === me) d += v; if (ok && t.from?.toLowerCase() === me) d -= v;
+    return { id: t.hash, t: t.timestamp || null, d, ok };
   });
 }
 
