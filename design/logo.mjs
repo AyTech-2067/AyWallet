@@ -31,9 +31,10 @@ const shot = async (vb, w, h, path, small = false, bg = "") => { await p.setView
 const sq = (m) => `${-m} ${420 - 560 - m} ${1120 + 2 * m} ${1120 + 2 * m}`; // Quadrat um das Logo, m = Rand
 await shot("0 0 1120 842", 560, 421, "src/logo.png"); await shot(sq(0), 1024, 1024, "/tmp/aywallet-icon.png");
 for (const s of [16, 24, 32, 48]) await shot(sq(0), s, s, `/tmp/aywallet-${s}.png`, true);
+// Rand 486: auch die Ecken der Brieftasche liegen im sicheren Kreis (66 von 108 dp), keine Handy-Form schneidet sie ab
 const dark = "background:linear-gradient(#22292d,#0b0f11);";
 for (const [d, k] of Object.entries({ mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 })) {
-  const o = `android/app/src/main/res/mipmap-${d}`; mkdirSync(o, { recursive: true }); await shot(sq(290), 108 * k, 108 * k, `${o}/ic_launcher_foreground.png`);
+  const o = `android/app/src/main/res/mipmap-${d}`; mkdirSync(o, { recursive: true }); await shot(sq(486), 108 * k, 108 * k, `${o}/ic_launcher_foreground.png`);
   await p.setContent(`<style>*{margin:0}</style><div style="width:${108 * k}px;height:${108 * k}px;${dark}"></div>`); await p.screenshot({ path: `${o}/ic_launcher_background.png` });
 }
 await b.close();
